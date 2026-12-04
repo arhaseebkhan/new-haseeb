@@ -177,7 +177,7 @@
           ${a.image ? `
           <div class="about__media reveal" style="--d:.15s">
             <img src="${img(a.image)}" alt="${esc(a.heading)}" loading="lazy">
-            ${a.badgeTitle ? `<div class="about__badge"><b><i class="fa-solid fa-cube"></i>${esc(a.badgeTitle)}</b><span>${esc(a.badgeText)}</span></div>` : ''}
+            ${a.badgeTitle ? `<div class="about__badge"><i class="fa-solid fa-cube"></i><div><b>${esc(a.badgeTitle)}</b>${a.badgeText ? `<span>${esc(a.badgeText)}</span>` : ''}</div></div>` : ''}
           </div>` : ''}
         </div>
       </section>`;

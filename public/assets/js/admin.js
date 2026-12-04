@@ -1,4 +1,4 @@
-/* Admin panel — edits /api/content (all page text, images and settings),
+/* Admin panel: edits /api/content (all page text, images and settings),
    /api/projects and /api/inquiries. */
 (() => {
   'use strict';
@@ -298,7 +298,7 @@
     input.addEventListener('input', () => apply(input.value.trim()));
     const toggle = h('button', { type: 'button', class: 'b b--sm', onclick: () => { grid.hidden = !grid.hidden; } }, icon('fa-icons'), 'Choose');
     return h('div', {}, h('div', { class: 'icon-input' }, preview, input, toggle), grid,
-      h('p', { class: 'hint', html: 'More icons at <a href="https://fontawesome.com/search?o=r&m=free" target="_blank" rel="noopener">fontawesome.com</a> — copy the class, e.g. <code>fa-solid fa-tree</code>.' }));
+      h('p', { class: 'hint', html: 'More icons at <a href="https://fontawesome.com/search?o=r&m=free" target="_blank" rel="noopener">fontawesome.com</a>. Copy the class, e.g. <code>fa-solid fa-tree</code>.' }));
   }
 
   function listField(arr, def, onChange) {
@@ -368,7 +368,7 @@
         { title: 'Headline & buttons', icon: 'fa-heading', fields: [
           { k: 'eyebrow', label: 'Small label', full: true },
           { k: 'title', label: 'Headline' },
-          { k: 'accent', label: 'Headline — highlighted line', hint: 'Shown on its own line in italic accent colour.' },
+          { k: 'accent', label: 'Headline, highlighted line', hint: 'Shown on its own line in italic accent colour.' },
           { k: 'text', label: 'Intro paragraph', type: 'textarea', rows: 3 },
           { k: 'primaryLabel', label: 'Main button text' }, { k: 'primaryLink', label: 'Main button link', hint: 'e.g. #projects, #contact or https://…' },
           { k: 'secondaryLabel', label: 'Second button text', hint: 'Leave empty to hide.' }, { k: 'secondaryLink', label: 'Second button link' },
@@ -510,7 +510,7 @@
           { k: 'photo', label: 'Profile photo', type: 'image' },
         ] },
         { title: 'Contact details', icon: 'fa-address-book', fields: [
-          { k: 'phone', label: 'Phone' }, { k: 'whatsapp', label: 'WhatsApp number', hint: 'With country code, digits only — e.g. 923130961515' },
+          { k: 'phone', label: 'Phone' }, { k: 'whatsapp', label: 'WhatsApp number', hint: 'With country code, digits only, e.g. 923130961515' },
           { k: 'email', label: 'Email' }, { k: 'location', label: 'Location' },
         ] },
         { title: 'Social links', icon: 'fa-share-nodes', root: 'socials', fields: [
@@ -561,7 +561,7 @@
       savedJSON = JSON.stringify(content);
       refreshSavebar();
       $('#sideName').textContent = content.site.name || 'Studio';
-      toast('Saved — your website is updated');
+      toast('Saved. Your website is updated');
     } catch (err) {
       toast(err.message, true);
     } finally {
@@ -612,7 +612,7 @@
     view.append(h('div', { class: 'card' },
       h('div', { class: 'card__head' }, h('h2', {}, icon('fa-circle-info'), 'How it works')),
       h('div', { class: 'card__body' },
-        h('p', { style: { margin: '0 0 8px' } }, 'Edit any section from the menu on the left. When you change something, a bar appears at the bottom — click ', h('b', {}, 'Save & publish'), ' and the live website updates immediately.'),
+        h('p', { style: { margin: '0 0 8px' } }, 'Edit any section from the menu on the left. When you change something, a bar appears at the bottom. Click ', h('b', {}, 'Save & publish'), ' and the live website updates immediately.'),
         h('p', { class: 'muted', style: { margin: 0 } }, 'Projects and inquiries save on their own as soon as you click Save in their editor.'))));
   }
 
@@ -735,7 +735,7 @@
     body.append(
       card('Details', 'fa-pen-ruler', [
         { k: 'title', label: 'Project title *', full: true },
-        { k: 'category', label: 'Category', datalist: 'dlCats', hint: 'Pick or type a new one — it becomes a filter on the site.' },
+        { k: 'category', label: 'Category', datalist: 'dlCats', hint: 'Pick or type a new one. It becomes a filter on the site.' },
         { k: 'status', label: 'Status', datalist: 'dlStatus' },
         { k: 'location', label: 'Location' }, { k: 'year', label: 'Year' },
         { k: 'client', label: 'Client' }, { k: 'area', label: 'Area / size', hint: 'e.g. 4,500 sq ft' },
@@ -746,7 +746,7 @@
       ]),
       card('Description', 'fa-align-left', [
         { k: 'desc', label: 'Short description', type: 'textarea', rows: 3, hint: 'One or two sentences.' },
-        { k: 'details', label: 'Full story (optional)', type: 'textarea', rows: 6, hint: 'Concept, materials, challenges — shown in the project view.' },
+        { k: 'details', label: 'Full story (optional)', type: 'textarea', rows: 6, hint: 'Concept, materials, challenges. Shown in the project view.' },
       ]),
       card('Visibility', 'fa-eye', [
         { k: 'published', type: 'toggle', on: 'Show on website' },
@@ -928,7 +928,7 @@
         info.uploads === 'blob'
           ? h('p', { style: { margin: 0 } }, 'Uploaded images are stored in Vercel Blob storage.')
           : h('p', { style: { margin: 0 } }, 'Uploaded images are stored in your MongoDB database. This works everywhere. For faster image loading you can connect ',
-            h('b', {}, 'Vercel Blob'), ' (Vercel → Storage → Create → Blob) — new uploads will then go there automatically.'))));
+            h('b', {}, 'Vercel Blob'), ' (Vercel → Storage → Create → Blob. New uploads will then go there automatically.'))));
   }
 
   /* ================================================================

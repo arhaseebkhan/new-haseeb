@@ -74,7 +74,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
   font-family: var(--font-mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
   color: var(--accent);
 }
-.eyebrow::before { content: ''; width: 28px; height: 1px; background: currentColor; opacity: .7; }
 
 .display {
   font-family: var(--font-display); font-weight: 400;
@@ -90,7 +89,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .section__head .lead { margin: 0; justify-self: end; }
 .section__head--center { grid-template-columns: 1fr; text-align: center; justify-items: center; }
 .section__head--center .lead { justify-self: center; }
-.section__head--center .eyebrow::after { content: ''; width: 28px; height: 1px; background: currentColor; opacity: .7; }
 
 /* ---------- Buttons ---------- */
 .btn {
@@ -202,12 +200,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .about__media { position: relative; }
 .about__media img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius); }
 .about__badge {
-  position: absolute; left: -28px; bottom: 36px; max-width: 280px;
+  margin-top: 16px; display: flex; align-items: flex-start; gap: 14px;
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm);
-  padding: 18px 20px; box-shadow: var(--shadow);
+  padding: 18px 20px;
 }
-.about__badge b { display: flex; align-items: center; gap: 10px; font-weight: 600; }
-.about__badge b i { color: var(--accent); }
+.about__badge > i { width: 40px; height: 40px; border-radius: 10px; flex: none; display: grid; place-items: center; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.about__badge b { display: block; font-weight: 600; }
 .about__badge span { display: block; font-size: 14px; color: var(--muted); margin-top: 4px; }
 
 /* ---------- Projects ---------- */
@@ -384,7 +382,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .section__head { grid-template-columns: 1fr; gap: 18px; }
   .section__head .lead { justify-self: start; }
   .about, .contact { grid-template-columns: 1fr; }
-  .about__badge { left: 16px; bottom: 16px; }
   .project, .project--lg, .project--md { grid-column: span 12; }
   .project__media, .project--sm .project__media, .project--lg .project__media, .project--lg + .project--sm .project__media { height: auto; aspect-ratio: 4 / 3; }
   .stats__grid { grid-template-columns: repeat(2, 1fr); }
