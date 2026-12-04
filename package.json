@@ -1,23 +1,22 @@
 {
-  "name": "cpanel-express-mongo-starter",
+  "name": "haseeb-portfolio-web",
   "version": "1.0.0",
-  "description": "Production-ready Node.js, Express, and MongoDB starter compatible with cPanel Phusion Passenger",
+  "description": "Portfolio site and admin panel for Ar. Haseeb Ullah (Express + MongoDB)",
   "main": "app.js",
   "scripts": {
     "start": "node app.js",
     "dev": "nodemon app.js"
   },
   "keywords": [
+    "portfolio",
+    "architecture",
     "express",
-    "mongoose",
-    "mongodb",
-    "mvc",
-    "cpanel",
-    "passenger"
+    "mongodb"
   ],
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@vercel/blob": "^2.9.0",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
@@ -27,5 +26,8 @@
   "devDependencies": {
     "mongodb-memory-server": "^11.3.0",
     "nodemon": "^3.1.0"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }

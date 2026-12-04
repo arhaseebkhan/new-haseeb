@@ -4,7 +4,7 @@
     {
       "src": "app.js",
       "use": "@vercel/node",
-      "config": { "includeFiles": ["public/**", "seed/**"] }
+      "config": { "includeFiles": ["public/**"] }
     }
   ],
   "routes": [{ "src": "/(.*)", "dest": "/app.js" }]

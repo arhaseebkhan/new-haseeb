@@ -1,85 +1,99 @@
 require('dotenv').config();
+const fs = require('fs');
 const path = require('path');
 const express = require('express');
 const cors = require('cors');
+
 const connectDB = require('./config/db');
-const itemRoutes = require('./routes/item.routes');
-const projectRoutes = require('./routes/project.routes');
-const inquiryRoutes = require('./routes/inquiry.routes');
-const { seedInitialProjects } = require('./controllers/project.controller');
+const { ensureSeed } = require('./lib/seed');
+const { getContent } = require('./lib/content');
+const apiRoutes = require('./routes/api');
 
 const app = express();
+const PUBLIC_DIR = path.join(__dirname, 'public');
 
-// Connect to MongoDB and seed baseline architectural data
-connectDB().then(() => {
-  seedInitialProjects();
-});
-
-// Core Middlewares
+app.disable('x-powered-by');
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '3mb' }));
 app.use(express.urlencoded({ extended: true }));
 
-// Serve Uploads and Static Frontend UI
-app.use('/uploads', express.static(path.join(__dirname, 'public/uploads')));
-app.use(express.static(path.join(__dirname, 'public')));
+// Health check (does not touch the database)
+app.get('/health', (req, res) => res.json({ status: 'OK' }));
 
-// Health Check Endpoint for monitoring / Passenger
-app.get('/health', (req, res) => {
-  res.status(200).json({ status: 'OK' });
-});
-
-// Admin verification route
-app.post('/api/admin/login', (req, res) => {
-  const { password } = req.body;
-  const adminPassword = process.env.ADMIN_PASSWORD || 'haseeb2026';
-
-  if (password === adminPassword) {
-    return res.status(200).json({
-      success: true,
-      message: 'Authenticated successfully',
-      token: 'admin-session-' + Date.now(),
-    });
+// Every API call makes sure the database is connected and seeded first.
+app.use('/api', async (req, res, next) => {
+  try {
+    await connectDB();
+    await ensureSeed();
+    next();
+  } catch (err) {
+    console.error('[MongoDB] Connection error:', err.message);
+    res.status(503).json({ success: false, message: 'Database unavailable. Check MONGODB_URI.' });
   }
-
-  return res.status(401).json({
-    success: false,
-    message: 'Invalid administrative password',
-  });
 });
+app.use('/api', apiRoutes);
+app.use('/api', (req, res) => res.status(404).json({ success: false, message: `API route not found: ${req.originalUrl}` }));
 
-// REST API Routes
-app.use('/api/items', itemRoutes);
-app.use('/api/projects', projectRoutes);
-app.use('/api/inquiries', inquiryRoutes);
+/* ------------------------------------------------------------------
+ * Home page: the HTML is filled with the saved SEO title, description,
+ * favicon, theme and accent colour before it is sent, so search engines
+ * and link previews see the real values.
+ * ---------------------------------------------------------------- */
+const escapeAttr = (s) =>
+  String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-// Fallback to index.html for SPA/frontend navigation
-app.get('*', (req, res) => {
-  if (req.originalUrl.startsWith('/api')) {
-    return res.status(404).json({
-      success: false,
-      message: `API Route Not Found - ${req.originalUrl}`,
-    });
+let indexTemplate = null;
+const readIndex = () => indexTemplate || (indexTemplate = fs.readFileSync(path.join(PUBLIC_DIR, 'index.html'), 'utf8'));
+
+async function renderIndex(req, res, next) {
+  try {
+    let html = readIndex();
+    let site = {};
+    try {
+      await connectDB();
+      await ensureSeed();
+      site = (await getContent()).data.site || {};
+    } catch (err) {
+      console.error('[Index] Using defaults:', err.message);
+      site = require('./lib/defaultContent').site;
+    }
+    const accent = /^#[0-9a-fA-F]{3,8}$/.test(site.accent || '') ? site.accent : '#c9a46a';
+    const theme = site.theme === 'light' ? 'light' : 'dark';
+    html = html
+      .replace(/{{seoTitle}}/g, escapeAttr(site.seoTitle || site.name))
+      .replace(/{{seoDescription}}/g, escapeAttr(site.seoDescription))
+      .replace(/{{ogImage}}/g, escapeAttr(site.ogImage))
+      .replace(/{{favicon}}/g, escapeAttr(site.favicon || '/assets/img/favicon.svg'))
+      .replace(/{{theme}}/g, theme)
+      .replace(/{{accent}}/g, accent);
+    res.set('Cache-Control', 'no-store');
+    res.type('html').send(html);
+  } catch (err) {
+    next(err);
   }
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
-});
+}
 
-// Centralized Error Handling Middleware
+app.get(['/', '/index.html'], renderIndex);
+app.get(['/admin', '/admin/'], (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'admin.html')));
+
+app.use(express.static(PUBLIC_DIR, { index: false, maxAge: '1h' }));
+
+// Anything else that isn't a file goes to the home page.
+app.get('*', renderIndex);
+
+// Error handler
 app.use((err, req, res, next) => {
-  console.error('[Application Error]:', err.stack);
-  res.status(err.status || 500).json({
-    success: false,
-    message: err.message || 'Internal Server Error',
+  console.error('[Error]', err.stack || err);
+  res.status(err.status || 500).json({ success: false, message: err.status ? err.message : 'Internal server error' });
+});
+
+// Start a normal server locally. On Vercel the exported app is used instead.
+if (!process.env.VERCEL) {
+  const PORT = process.env.PORT || 3000;
+  app.listen(PORT, () => {
+    console.log(`Site:  http://localhost:${PORT}`);
+    console.log(`Admin: http://localhost:${PORT}/admin`);
   });
-});
-
-// Passenger & Standalone execution support
-const PORT = process.env.PORT || 3000;
-
-app.listen(PORT, () => {
-  console.log(`Server running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
-  console.log(`Live site: http://localhost:${PORT}`);
-  console.log(`Admin Portal: http://localhost:${PORT}/admin.html`);
-});
+}
 
 module.exports = app;
