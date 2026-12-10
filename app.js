@@ -11,6 +11,8 @@ const apiRoutes = require('./routes/api');
 
 const app = express();
 const PUBLIC_DIR = path.join(__dirname, 'public');
+// Changes on every deploy, so browsers always load the newest CSS/JS.
+const ASSET_VERSION = (process.env.VERCEL_GIT_COMMIT_SHA || Date.now().toString(36)).slice(0, 8);
 
 app.disable('x-powered-by');
 app.use(cors());
@@ -65,7 +67,8 @@ async function renderIndex(req, res, next) {
       .replace(/{{ogImage}}/g, escapeAttr(site.ogImage))
       .replace(/{{favicon}}/g, escapeAttr(site.favicon || '/assets/img/favicon.svg'))
       .replace(/{{theme}}/g, theme)
-      .replace(/{{accent}}/g, accent);
+      .replace(/{{accent}}/g, accent)
+      .replace(/{{v}}/g, ASSET_VERSION);
     res.set('Cache-Control', 'no-store');
     res.type('html').send(html);
   } catch (err) {
@@ -74,7 +77,12 @@ async function renderIndex(req, res, next) {
 }
 
 app.get(['/', '/index.html'], renderIndex);
-app.get(['/admin', '/admin/'], (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'admin.html')));
+let adminTemplate = null;
+app.get(['/admin', '/admin/', '/admin.html'], (req, res) => {
+  adminTemplate = adminTemplate || fs.readFileSync(path.join(PUBLIC_DIR, 'admin.html'), 'utf8');
+  res.set('Cache-Control', 'no-store');
+  res.type('html').send(adminTemplate.replace(/{{v}}/g, ASSET_VERSION));
+});
 
 app.use(express.static(PUBLIC_DIR, { index: false, maxAge: '1h' }));
 

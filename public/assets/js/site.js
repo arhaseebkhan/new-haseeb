@@ -186,36 +186,58 @@
   function work() {
     const s = C.projects || {};
     if (!on(s) || !projects.length) return '';
-    const cats = [...new Set(projects.map((p) => (p.category || '').trim()).filter(Boolean))];
-    const count = (c) => projects.filter((p) => p.category === c).length;
     return `
       <section class="section section--alt" id="projects">
         <div class="wrap">
           ${head(s)}
-          ${cats.length > 1 ? `
-          <div class="filters reveal" role="tablist">
-            <button class="chip is-active" data-filter="*">${esc(s.allLabel || 'All')}<sup>${projects.length}</sup></button>
-            ${cats.map((c) => `<button class="chip" data-filter="${esc(c)}">${esc(c)}<sup>${count(c)}</sup></button>`).join('')}
-          </div>` : ''}
-          <div class="projects" id="projectGrid"></div>
+          <div id="projectArea"></div>
         </div>
       </section>`;
   }
 
-  const LAYOUT = ['lg', 'sm', 'sm', 'sm', 'sm', 'md', 'md'];
+  /** Categories in the order set in the admin panel, then any others in project order. */
+  function categoryList() {
+    const s = C.projects || {};
+    const other = s.otherLabel || 'Other';
+    const catOf = (p) => (p.category || '').trim() || other;
+    const names = [...new Set(projects.map(catOf))];
+    const custom = list(s.categories).filter((c) => c && c.name);
+    const find = (n) => custom.find((c) => c.name.trim().toLowerCase() === n.toLowerCase());
+    const ordered = [
+      ...custom.map((c) => names.find((n) => n.toLowerCase() === c.name.trim().toLowerCase())).filter(Boolean),
+      ...names.filter((n) => !find(n)),
+    ];
+    return [...new Set(ordered)].map((name) => {
+      const items = projects.filter((p) => catOf(p) === name);
+      const extra = find(name) || {};
+      const cover = extra.image || (items.find((p) => p.featured && p.image) || items.find((p) => p.image) || {}).image;
+      return { name, items, cover, text: extra.text || '' };
+    });
+  }
 
-  function projectCards(filter) {
-    const shown = filter === '*' ? projects : projects.filter((p) => p.category === filter);
+  function categoryCards(cats) {
+    return `<div class="cats">${cats.map((c, i) => `
+      <a class="cat reveal" style="--d:${(i % 3) * 0.08}s" href="#projects/${encodeURIComponent(c.name)}" data-cat="${esc(c.name)}">
+        <div class="cat__media"><img src="${img(c.cover) || fallbackImg}" alt="${esc(c.name)}" loading="lazy"></div>
+        <div class="cat__body">
+          <span class="cat__count">${c.items.length} ${c.items.length === 1 ? 'project' : 'projects'}</span>
+          <h3 class="cat__name">${esc(c.name)}</h3>
+          ${c.text ? `<p class="cat__text">${esc(c.text)}</p>` : ''}
+        </div>
+        <span class="cat__go"><i class="fa-solid fa-arrow-right"></i></span>
+      </a>`).join('')}</div>`;
+  }
+
+  function projectCards(shown) {
     if (!shown.length) return `<p class="projects__empty">No projects in this category yet.</p>`;
     return shown
       .map((p, i) => {
-        const size = LAYOUT[i % LAYOUT.length];
+        const size = shown.length <= 2 ? 'md' : 'sm';
         const meta = [p.location, p.status].filter(Boolean).join(' · ');
         return `
           <button class="project project--${size} reveal" style="--d:${(i % 3) * 0.08}s" data-id="${esc(p._id)}" aria-label="Open ${esc(p.title)}">
             <div class="project__media">
               <img src="${img(p.image) || fallbackImg}" alt="${esc(p.title)}" loading="lazy">
-              ${p.category ? `<span class="project__tag">${esc(p.category)}</span>` : ''}
               <span class="project__open"><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
             </div>
             <div class="project__info">
@@ -433,24 +455,41 @@
 
   /* ------------------------------------------------------- Projects */
   function bindProjects() {
-    const grid = $('#projectGrid');
-    if (!grid) return;
-    const draw = (f) => {
-      grid.innerHTML = projectCards(f);
-      bindReveal(grid);
+    const area = $('#projectArea');
+    if (!area) return;
+    const s = C.projects || {};
+    const cats = categoryList();
+
+    const show = (name, scroll) => {
+      const cat = name && cats.find((c) => c.name.toLowerCase() === name.toLowerCase());
+      if (!cat) {
+        area.innerHTML = categoryCards(cats);
+      } else {
+        area.innerHTML = `
+          <div class="catbar reveal">
+            <a class="catbar__back" href="#projects"><i class="fa-solid fa-arrow-left"></i> ${esc(s.allLabel || 'All categories')}</a>
+            <div class="catbar__title"><h3>${esc(cat.name)}</h3><span>${cat.items.length} ${cat.items.length === 1 ? 'project' : 'projects'}</span></div>
+          </div>
+          ${cat.text ? `<p class="lead catbar__text">${esc(cat.text)}</p>` : ''}
+          <div class="projects">${projectCards(cat.items)}</div>`;
+      }
+      bindReveal(area);
+      if (scroll) $('#projects').scrollIntoView({ behavior: 'smooth' });
     };
-    draw('*');
-    $$('.chip').forEach((c) =>
-      c.addEventListener('click', () => {
-        $$('.chip').forEach((x) => x.classList.remove('is-active'));
-        c.classList.add('is-active');
-        draw(c.dataset.filter);
-      })
-    );
-    grid.addEventListener('click', (e) => {
+
+    const fromHash = (scroll) => {
+      const m = location.hash.match(/^#projects\/(.+)$/);
+      if (m) show(decodeURIComponent(m[1]), scroll);
+      else if (location.hash === '#projects' || area.querySelector('.catbar')) show(null, scroll && location.hash === '#projects');
+    };
+
+    area.addEventListener('click', (e) => {
       const card = e.target.closest('.project');
       if (card) openViewer(card.dataset.id);
     });
+    window.addEventListener('hashchange', () => fromHash(true));
+    show(null, false);
+    fromHash(true);
   }
 
   let vIndex = 0;

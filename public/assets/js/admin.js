@@ -412,9 +412,23 @@
       ],
     },
     projectsSection: {
-      title: 'Projects section', sub: 'Heading above your project grid.', base: 'projects', toggle: true,
+      title: 'Project categories', sub: 'Heading, category cards and their order on the home page.', base: 'projects', toggle: true,
       cards: [
-        { title: 'Section text', icon: 'fa-heading', fields: [...sectionTextFields(), { k: 'allLabel', label: '“All” filter label' }] },
+        { title: 'Section text', icon: 'fa-heading', fields: [
+          ...sectionTextFields(),
+          { k: 'allLabel', label: 'Back button text', hint: 'Shown above a category\'s projects, e.g. All categories.' },
+          { k: 'otherLabel', label: 'Name for projects without a category' },
+        ] },
+        { title: 'Categories', icon: 'fa-shapes', desc: 'The home page shows one card per category; clicking it opens that category\'s projects. Categories come from your projects automatically. Add one here only to give it a cover photo, a short text, or to set the order.', fields: [
+          { k: 'categories', type: 'list', itemName: 'Category', itemLabel: 'name', thumb: 'image', addLabel: 'Add category settings', emptyIcon: 'fa-shapes',
+            empty: 'Using automatic categories. Cover photos come from each category\'s featured (or first) project.',
+            newItem: { name: '', image: '', text: '' },
+            fields: [
+              { k: 'name', label: 'Category name', hint: 'Must match the category typed on your projects, e.g. Residential.' },
+              { k: 'text', label: 'Short description (optional)' },
+              { k: 'image', label: 'Cover photo (optional)', type: 'image', hint: 'Leave empty to use a project photo.' },
+            ] },
+        ] },
       ],
     },
     services: {
@@ -943,7 +957,7 @@
     { id: 'hero', label: 'Hero banner', icon: 'fa-panorama' },
     { id: 'stats', label: 'Numbers strip', icon: 'fa-chart-simple' },
     { id: 'about', label: 'About / Studio', icon: 'fa-user-tie' },
-    { id: 'projectsSection', label: 'Projects heading', icon: 'fa-heading' },
+    { id: 'projectsSection', label: 'Project categories', icon: 'fa-shapes' },
     { id: 'services', label: 'Services', icon: 'fa-briefcase' },
     { id: 'process', label: 'Process', icon: 'fa-route' },
     { id: 'publications', label: 'Publications', icon: 'fa-book' },
